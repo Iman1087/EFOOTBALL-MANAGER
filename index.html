@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eFootball Manager</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--line:#263650;--blue:#1479ff;--red:#e63248;--muted:#91a1b9}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#17294a,#080d18 55%);color:#edf4ff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid #263650;background:#0a1222}
+.logo{font-size:12px;letter-spacing:5px;color:#7eb5ff}
+h1{font-size:25px;margin:9px 0 5px;letter-spacing:2px}
+.sub{font-size:11px;color:#9eb0ca;letter-spacing:3px}
+main{max-width:1100px;margin:auto;padding:18px}
+.accounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+.account{background:linear-gradient(145deg,#17263e,#0d1423);border:1px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;transition:.2s}
+.account.active{border:2px solid var(--blue);background:linear-gradient(145deg,#163d70,#111a2b)}
+.account b{display:block;font-size:14px;margin-bottom:8px;overflow-wrap:anywhere}
+.account small{color:#a7b6ce;font-size:11px}
+.team{font-size:10px;margin-top:8px;letter-spacing:1px}
+.barca{color:#ff526b}.inter{color:#65aaff}.dortmund{color:#ffdf4d}.arsenal{color:#ff6b72}.milan{color:#ff7777}
+h2{font-size:17px;letter-spacing:2px;margin:22px 0 12px}
+.section{background:rgba(17,26,43,.94);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.section-head h3{margin:0;font-size:14px;letter-spacing:1.5px}
+.muted{color:var(--muted);font-size:11px}
+button{border:0;border-radius:7px;padding:9px 13px;background:#176ce0;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#263650;color:#dce8fa}
+button.danger{background:#9e2d40}
+button:active{transform:scale(.97)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:14px}
+.check{display:flex;align-items:center;gap:9px;padding:11px;background:#0b1424;border:1px solid #263650;border-radius:8px;font-size:12px}
+input[type=checkbox]{width:17px;height:17px;accent-color:#2786ff}
+.progress{height:7px;background:#263650;border-radius:10px;margin-top:12px;overflow:hidden}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,#087cff,#e63248);width:0}
+.counter{font-size:22px;font-weight:bold;color:#8dbdff}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.player{background:#0b1424;border:1px solid #263650;padding:12px;border-radius:8px;font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+select,input[type=text]{background:#0b1424;color:white;border:1px solid #344965;padding:9px;border-radius:7px}
+footer{text-align:center;color:#71839e;font-size:10px;padding:25px;letter-spacing:2px}
+.notice{color:#a9bddb;font-size:11px;margin-top:10px;line-height:1.6}
+</style>
+html+=section("FRIEND MATCH",
+ <div class="row"><div><div class="counter">${data.shared.friend.filter(Boolean).length}/3</div><div class="muted">Different players • Shared weekly progress</div></div>
+ <div><b>VOL.${data.shared.vol}</b><div class="muted">Reward: 50 Coins</div></div></div>
+ <div class="players">${[1,2,3].map((n,i)=><label class="player"><input type="checkbox" ${data.shared.friend[i]?"checked":""} onchange="setFriend(${i},this.checked)"> Player ${n}</label>).join("")}</div>
+ <div class="notice">Weekly reset: Thursday at 03:30 AM.</div>);
+ html+=section("VS AI",
+ <div class="row"><div><div class="counter">${a.ai}</div><div class="muted">AI matches completed</div></div>
+ <div class="row"><button onclick="changeAI(1)">+ Add match</button><button class="secondary" onclick="changeAI(-1)">Undo</button></div></div>);
+ html+=section("ONLINE MATCH",
+ <div class="muted">Event availability is shared. League progress is individual.</div>
+ <div class="checks">${leagues.map((l,i)=><div class="check" style="display:block">
+ <label><input type="checkbox" ${data.shared.onlineActive[l]!==false?"checked":""} onchange="setActive('${l}',this.checked)"> Event active</label>
+ <div style="margin-top:9px;font-weight:bold">${l}</div>
+ <label class="muted"><input type="checkbox" ${a.online[l]?"checked":""} onchange="setOnline('${l}',this.checked)"> Completed</label>
+ </div>).join("")}</div>
+ <div class="row" style="margin-top:12px"><span class="muted">Event status shared by all accounts</span><button class="secondary" onclick="resetOnline()">Reset this account's leagues</button></div>
+ <div class="notice">Events often arrive Monday and Thursday. Update availability using Event active.</div>);
+ let start=data.shared.festivalStart;
+ let elapsed=start?Math.floor((Date.now()-start)/86400000):0;
+ let remaining=start?Math.max(0,26-elapsed):26;
+ html+=section("OFFLINE MATCH",
+ <div class="row"><div><div class="counter">FESTIVAL</div><div class="muted">${start?"Days remaining: "+remaining:"No festival period started"}</div></div>
+ <button class="secondary" onclick="startFestival()">Start / Reset 26-day Festival</button></div>
+ <div class="notice">Festival period starts or resets only when you press the button.</div>);
+ document.getElementById("content").innerHTML=html;
+}
+</script>
+</body>
+</html>
+<script>
+function selectAccount(i){selected=i;render()}
+function setLogin(v){data.accounts[selected].login=v;save();render()}
+function setGolden(i,v){data.accounts[selected].golden[i]=v;save();render()}
+function resetGolden(){
+ if(confirm("Reset Golden Match for this account?")){
+  data.accounts[selected].golden=[false,false,false,false];
+  save();render()
+ }
+}
+function setFriend(i,v){data.shared.friend[i]=v;save();render()}
+function changeAI(n){
+ data.accounts[selected].ai=Math.max(0,data.accounts[selected].ai+n);
+ save();render()
+}
+function setActive(l,v){data.shared.onlineActive[l]=v;save();render()}
+function setOnline(l,v){data.accounts[selected].online[l]=v;save();render()}
+function resetOnline(){
+ if(confirm("Reset Online Match progress for this account?")){
+  data.accounts[selected].online={};save();render()
+ }
+}
+function startFestival(){
+ if(confirm("Start a new 26-day Festival period now?")){
+  data.shared.festivalStart=Date.now();save();render()
+ }
+}
+render();
+</script>
